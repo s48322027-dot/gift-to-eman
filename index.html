@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إلى إيمان ❤️</title>
+    <style>
+        body { margin: 0; background: radial-gradient(circle, #200105 0%, #000000 100%); height: 100vh; display: flex; justify-content: center; align-items: center; font-family: sans-serif; overflow: hidden; color: white; }
+        #start-screen { position: absolute; text-align: center; z-index: 10; transition: all 1.5s ease; }
+        #start-screen h1 { font-size: 2.8rem; margin-bottom: 30px; text-shadow: 0 0 20px #ff4d6d; animation: glow 2s infinite alternate; }
+        @keyframes glow { from { text-shadow: 0 0 10px #ff4d6d; } to { text-shadow: 0 0 30px #ff8fa3, 0 0 40px #ff4d6d; } }
+        #start-screen button { padding: 18px 50px; font-size: 1.3rem; border: 2px solid #ff4d6d; border-radius: 50px; background: transparent; color: white; cursor: pointer; transition: 0.4s; }
+        #start-screen button:hover { background: #ff4d6d; box-shadow: 0 0 30px rgba(255, 77, 109, 0.6); transform: scale(1.05); }
+        #canvas-container { display: none; position: relative; width: 100%; height: 100%; }
+        
+        #heart-image {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px; 
+            height: 250px;
+            object-fit: cover;
+            border-radius: 50%; 
+            box-shadow: 0 0 40px 20px rgba(255, 77, 109, 0.5), inset 0 0 50px 30px rgba(0, 0, 0, 0.8);
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 3s;
+        }
+
+        .pulse { animation: pulse-animation 2.5s infinite ease-in-out; }
+        @keyframes pulse-animation { 
+            0% { transform: translate(-50%, -50%) scale(1); } 
+            50% { transform: translate(-50%, -50%) scale(1.04); } 
+            100% { transform: translate(-50%, -50%) scale(1); } 
+        }
+
+        #love-text { position: absolute; top: 88%; width: 100%; text-align: center; font-size: 1.6rem; opacity: 0; transition: opacity 2s; color: #ffb1c1; text-shadow: 0 0 10px rgba(255, 77, 109, 0.5); }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1>إلى مَن سكنت قلبي.. إيمان ❤️</h1>
+        <button onclick="initExperience()">اضغطي هنا يا جميلتي</button>
+    </div>
+
+    <div id="canvas-container">
+        <img src="eman.jpg" id="heart-image" class="pulse" alt="Eman">
+        <canvas id="heartCanvas"></canvas>
+        <div id="love-text">أنتِ العمر وكل تفاصيله الحلوة.. إيمان</div>
+    </div>
+
+    <audio id="music" loop>
+        <source src="angel.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const words = ["Eman", "Love", "إيمان", "حبيبتي", "Life", "عشقي", "Always"];
+    
+    // الجزء اللي كان ناقص (الرسائل المتغيرة)
+    const phrases = [
+        "أنتِ أجمل ما حدث لي يا إيمان..",
+        "لو كان للحب عنوان، لكان عينيكِ..",
+        "بكل لغات العالم.. أحبك ❤️",
+        "القلب ينبض باسمك دائماً"
+    ];
+
+    function initExperience() {
+        document.getElementById('start-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('canvas-container').style.display = 'block';
+            
+            setTimeout(() => { 
+                document.getElementById('love-text').style.opacity = '1';
+                document.getElementById('heart-image').style.opacity = '1';
+                startTextCycle(); // تشغيل دورة الرسائل
+            }, 500);
+
+            resize();
+            createParticles();
+            animate();
+        }, 1000);
+
+        let audio = document.getElementById("music");
+        audio.currentTime = 140; 
+        audio.volume = 0.5;
+        audio.play();
+    }
+
+    // وظيفة تغيير النصوص تحت القلب
+    function startTextCycle() {
+        let i = 0;
+        const textElement = document.getElementById('love-text');
+        setInterval(() => {
+            textElement.style.opacity = '0';
+            setTimeout(() => {
+                i = (i + 1) % phrases.length;
+                textElement.innerText = phrases[i];
+                textElement.style.opacity = '1';
+            }, 2000);
+        }, 6000);
+    }
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+
+    class Particle {
+        constructor(x, y, targetX, targetY, word) {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.targetX = targetX;
+            this.targetY = targetY;
+            this.word = word;
+            this.size = Math.random() * 5 + 13;
+            this.speed = Math.random() * 0.03 + 0.01;
+            this.angle = Math.random() * Math.PI * 2;
+        }
+
+        update() {
+            this.x += (this.targetX - this.x) * this.speed;
+            this.y += (this.targetY - this.y) * this.speed;
+            let pulseFactor = Math.sin(Date.now() * 0.002 + this.angle) * 3;
+            this.currentX = this.x + pulseFactor;
+            this.currentY = this.y + pulseFactor;
+        }
+
+        draw() {
+            let dx = this.currentX - canvas.width / 2;
+            let dy = this.currentY - canvas.height * 0.45;
+            let distance = Math.sqrt(dx*dx + dy*dy);
+            let opacity = Math.min(0.8, distance / (canvas.width * 0.2) + 0.3);
+            ctx.fillStyle = `rgba(255, 77, 109, ${opacity})`;
+            ctx.font = `bold ${this.size}px Arial`;
+            ctx.fillText(this.word, this.currentX, this.currentY);
+        }
+    }
+
+    function createParticles() {
+        for (let i = 0; i < 450; i++) {
+            let t = Math.random() * Math.PI * 2;
+            let r = Math.min(canvas.width, canvas.height) / 35; 
+            let x = r * 16 * Math.pow(Math.sin(t), 3);
+            let y = -r * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            let targetX = x + canvas.width / 2;
+            let targetY = y + canvas.height * 0.45;
+            let word = words[Math.floor(Math.random() * words.length)];
+            particles.push(new Particle(0, 0, targetX, targetY, word));
+        }
+    }
+
+    function animate() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animate);
+    }
+</script>
+</body>
+</html>
